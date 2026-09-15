@@ -1,0 +1,198 @@
+{
+  "seedsPerSide": 32,
+  "matches": 1792,
+  "unfinished": 0,
+  "averageSeconds": 84,
+  "roster": {
+    "klimt": {
+      "wins": 223,
+      "matches": 448,
+      "damage": 0,
+      "winRate": 50
+    },
+    "hokusai": {
+      "wins": 206,
+      "matches": 448,
+      "damage": 0,
+      "winRate": 46
+    },
+    "vangogh": {
+      "wins": 183,
+      "matches": 448,
+      "damage": 0,
+      "winRate": 41
+    },
+    "mondrian": {
+      "wins": 228,
+      "matches": 448,
+      "damage": 0,
+      "winRate": 51
+    },
+    "rothko": {
+      "wins": 240,
+      "matches": 448,
+      "damage": 0,
+      "winRate": 54
+    },
+    "okeeffe": {
+      "wins": 243,
+      "matches": 448,
+      "damage": 0,
+      "winRate": 54
+    },
+    "matisse": {
+      "wins": 220,
+      "matches": 448,
+      "damage": 0,
+      "winRate": 49
+    },
+    "kandinsky": {
+      "wins": 249,
+      "matches": 448,
+      "damage": 0,
+      "winRate": 56
+    }
+  },
+  "pairs": [
+    {
+      "a": "klimt",
+      "b": "hokusai",
+      "aWinRate": 0.546875
+    },
+    {
+      "a": "klimt",
+      "b": "vangogh",
+      "aWinRate": 0.796875
+    },
+    {
+      "a": "klimt",
+      "b": "mondrian",
+      "aWinRate": 0.34375
+    },
+    {
+      "a": "klimt",
+      "b": "rothko",
+      "aWinRate": 0.53125
+    },
+    {
+      "a": "klimt",
+      "b": "okeeffe",
+      "aWinRate": 0.53125
+    },
+    {
+      "a": "klimt",
+      "b": "matisse",
+      "aWinRate": 0.265625
+    },
+    {
+      "a": "klimt",
+      "b": "kandinsky",
+      "aWinRate": 0.46875
+    },
+    {
+      "a": "hokusai",
+      "b": "vangogh",
+      "aWinRate": 0.390625
+    },
+    {
+      "a": "hokusai",
+      "b": "mondrian",
+      "aWinRate": 0.625
+    },
+    {
+      "a": "hokusai",
+      "b": "rothko",
+      "aWinRate": 0.390625
+    },
+    {
+      "a": "hokusai",
+      "b": "okeeffe",
+      "aWinRate": 0.125
+    },
+    {
+      "a": "hokusai",
+      "b": "matisse",
+      "aWinRate": 0.640625
+    },
+    {
+      "a": "hokusai",
+      "b": "kandinsky",
+      "aWinRate": 0.59375
+    },
+    {
+      "a": "vangogh",
+      "b": "mondrian",
+      "aWinRate": 0.328125
+    },
+    {
+      "a": "vangogh",
+      "b": "rothko",
+      "aWinRate": 0.5625
+    },
+    {
+      "a": "vangogh",
+      "b": "okeeffe",
+      "aWinRate": 0.40625
+    },
+    {
+      "a": "vangogh",
+      "b": "matisse",
+      "aWinRate": 0.515625
+    },
+    {
+      "a": "vangogh",
+      "b": "kandinsky",
+      "aWinRate": 0.234375
+    },
+    {
+      "a": "mondrian",
+      "b": "rothko",
+      "aWinRate": 0.3125
+    },
+    {
+      "a": "mondrian",
+      "b": "okeeffe",
+      "aWinRate": 0.46875
+    },
+    {
+      "a": "mondrian",
+      "b": "matisse",
+      "aWinRate": 0.421875
+    },
+    {
+      "a": "mondrian",
+      "b": "kandinsky",
+      "aWinRate": 0.65625
+    },
+    {
+      "a": "rothko",
+      "b": "okeeffe",
+      "aWinRate": 0.671875
+    },
+    {
+      "a": "rothko",
+      "b": "matisse",
+      "aWinRate": 0.59375
+    },
+    {
+      "a": "rothko",
+      "b": "kandinsky",
+      "aWinRate": 0.28125
+    },
+    {
+      "a": "okeeffe",
+      "b": "matisse",
+      "aWinRate": 0.578125
+    },
+    {
+      "a": "okeeffe",
+      "b": "kandinsky",
+      "aWinRate": 0.421875
+    },
+    {
+      "a": "matisse",
+      "b": "kandinsky",
+      "aWinRate": 0.453125
+    }
+  ]
+}

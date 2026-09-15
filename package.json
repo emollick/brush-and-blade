@@ -1,0 +1,14 @@
+{
+  "name": "brush-and-blade",
+  "private": true,
+  "version": "1.1.0",
+  "description": "An eight-artist pixel-art fighting game with AI opponents",
+  "license": "MIT",
+  "repository": {"type": "git", "url": "https://github.com/emollick/brush-and-blade.git"},
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "start": "node server.cjs",
+    "build": "node build.cjs"
+  }
+}
