@@ -53,12 +53,14 @@ function sfx(type){
  if(type==='fight'){tone(440,.14,'triangle',.08);setTimeout(()=>tone(660,.25,'triangle',.06),120);}
  if(type==='matchover'){[330,440,550,660].forEach((f,i)=>setTimeout(()=>tone(f,.45,'triangle',.045),i*100));}
 }
+function portrait(c,id){
+ const g=c.getContext('2d'),r=SPRITES[id].frames[0],s=.70;g.clearRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false;g.drawImage(images[id][0],110-r.ax*s,197-r.ay*s,r.w*s,r.h*s);
+}
 function buildRoster(){
  $('roster').replaceChildren();
  for(const id of ids){
   const b=document.createElement('button');b.dataset.fighter=id;b.style.setProperty('--artist',ROSTER[id].color);b.setAttribute('aria-label','Choose '+ROSTER[id].name);b.innerHTML='<canvas width="220" height="200" aria-hidden="true"></canvas><span class="name">'+ROSTER[id].name+'</span><span class="marker"></span>';
-  const c=b.querySelector('canvas'),g=c.getContext('2d');g.imageSmoothingEnabled=false;
-  const r=SPRITES[id].frames[0],s=.70;g.drawImage(images[id][0],110-r.ax*s,197-r.ay*s,r.w*s,r.h*s);
+  portrait(b.querySelector('canvas'),id);
   b.onclick=()=>{selection[selectSide]=id;updateSelection();tone(440+ids.indexOf(id)*40,.1,'triangle',.035);};$('roster').append(b);
  }
 }
@@ -93,7 +95,8 @@ function input(side){
  const down=k=>keys.has(k)||(buffered.get(k)||0)>performance.now();
  const tap=k=>touch.has(k)||(touchBuffered.get(k)||0)>performance.now();
  if(side===0)return{move:(keys.has('KeyD')||touch.has('right')?1:0)-(keys.has('KeyA')||touch.has('left')?1:0),light:down('KeyJ')||tap('light'),heavy:down('KeyK')||tap('heavy'),special:down('KeyL')||tap('special'),guard:keys.has('KeyS')||touch.has('guard'),dodge:down('Space')||tap('dodge')};
- return{move:(keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0),light:down('Digit1')||down('Numpad1'),heavy:down('Digit2')||down('Numpad2'),special:down('Digit3')||down('Numpad3'),guard:keys.has('ArrowDown'),dodge:down('Digit0')||down('Numpad0')};
+ const p2=phone.actions(); // neutral unless a paired phone is in a local fight
+ return{move:clamp((keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0)+p2.move,-1,1),light:down('Digit1')||down('Numpad1')||p2.light,heavy:down('Digit2')||down('Numpad2')||p2.heavy,special:down('Digit3')||down('Numpad3')||p2.special,guard:keys.has('ArrowDown')||p2.guard,dodge:down('Digit0')||down('Numpad0')||p2.dodge};
 }
 function burst(x,y,color,n=18,power=160){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=power*(.3+Math.random());particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,life:.35+Math.random()*.3,max:.65,size:2+Math.random()*5,color});}}
 function handleEvents(){
@@ -180,13 +183,30 @@ function updateHud(){
  $('clock').textContent=Math.ceil(match.time);$('roundLabel').textContent='ROUND '+match.round;$('modeLabel').textContent=run?'ROOM '+(run.index+1)+' / 7':attract?'EXHIBITION':match.mode==='watch'?'AI DUEL':match.mode==='local'?'LOCAL DUEL':'SOLO DUEL';
 }
 function loop(now){
- const dt=Math.min((now-last)/1000||.016,.04);last=now;
- if(!paused&&!$('helpDialog').open){update(match,dt,[input(0),input(1)]);handleEvents();render(dt);if(attract&&match.phase==='matchover'){matchDelay+=dt;if(matchDelay>3){const a=Math.floor(Math.random()*ids.length),b=(a+1+Math.floor(Math.random()*7))%ids.length;resetMatch('watch',ids[a],ids[b]);}}}
+ const dt=Math.min((now-last)/1000||.016,.04);last=now;phone.sync();
+ if(!paused&&!modal()){update(match,dt,[input(0),input(1)]);handleEvents();render(dt);if(attract&&match.phase==='matchover'){matchDelay+=dt;if(matchDelay>3){const a=Math.floor(Math.random()*ids.length),b=(a+1+Math.floor(Math.random()*7))%ids.length;resetMatch('watch',ids[a],ids[b]);}}}
  else render(0);
  requestAnimationFrame(loop);
 }
+const dialogs=[$('helpDialog'),$('phoneDialog')],modal=()=>dialogs.some(d=>d.open);
+// What player two's phone shows: the local duel in the arena, or the bench when there is none.
+function phoneScene(){
+ const local=$('modeSelect').value==='local',bench=match.mode!=='local'||match.phase==='matchover'&&!resultShown;
+ if(bench)return{local,screen:local?'menu':'idle',knight:selection[1]};
+ return{local,screen:match.phase==='matchover'?$('result').hidden?'fight':'result':paused||modal()?'paused':'fight',knight:match.fighters[1].id};
+}
+// START on the phone does what the gold button on this screen does. In a fight it pauses.
+function phonePress(k){
+ const {screen}=phoneScene(),turn=k==='right'?1:k==='left'?-1:0;
+ if(document.hidden)return; // nobody can see the arena
+ if(screen==='menu'&&turn){const i=(ids.indexOf(selection[1])+turn+ids.length)%ids.length;selection[1]=ids[i];updateSelection();tone(440+i*40,.1,'triangle',.035);}
+ if(k!=='start'||screen==='idle')return;
+ for(const d of dialogs)d.close();
+ if(screen==='menu')start();else if(screen==='result')rematch();else if(match.phase!=='matchover')pause(screen==='fight');
+}
+const phone=PhonePlayer.mount({roster:ROSTER,portrait,scene:phoneScene,press:phonePress,lost(){if(match.mode==='local'&&match.phase!=='matchover')pause(true);}});
 const gameCodes=new Set(['KeyA','KeyD','KeyS','KeyJ','KeyK','KeyL','Space','ArrowLeft','ArrowRight','ArrowDown','Digit0','Digit1','Digit2','Digit3','Numpad0','Numpad1','Numpad2','Numpad3']);
-window.addEventListener('keydown',e=>{if(e.code==='Escape'&&!$('helpDialog').open){e.preventDefault();pause();return;}if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName)||$('helpDialog').open||!$('result').hidden)return;if(gameCodes.has(e.code)){e.preventDefault();keys.add(e.code);if(!['KeyA','KeyD','KeyS','ArrowLeft','ArrowRight','ArrowDown'].includes(e.code))buffered.set(e.code,performance.now()+150);}});
+window.addEventListener('keydown',e=>{if(e.code==='Escape'&&!modal()){e.preventDefault();pause();return;}if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName)||modal()||!$('result').hidden)return;if(gameCodes.has(e.code)){e.preventDefault();keys.add(e.code);if(!['KeyA','KeyD','KeyS','ArrowLeft','ArrowRight','ArrowDown'].includes(e.code))buffered.set(e.code,performance.now()+150);}});
 window.addEventListener('keyup',e=>keys.delete(e.code));
 window.addEventListener('blur',()=>{keys.clear();touch.clear();});
 document.addEventListener('visibilitychange',()=>{keys.clear();touch.clear();if(document.hidden&&!attract&&match.phase==='fight')pause(true);});
@@ -195,7 +215,8 @@ $('fightButton').onclick=start;$('chooseLeft').onclick=()=>{selectSide=0;updateS
 $('pauseButton').onclick=()=>pause();$('resumeButton').onclick=()=>pause(false);$('rematchButton').onclick=rematch;
 $('rosterButton').onclick=()=>{$('result').hidden=true;resultShown=false;$('roster').scrollIntoView({behavior:reduceMotion?'instant':'smooth',block:'nearest'});$('roster').querySelector('button').focus({preventScroll:true});};
 $('helpButton').onclick=()=>{keys.clear();touch.clear();$('helpDialog').showModal();};$('closeHelp').onclick=()=>$('helpDialog').close();
-$('helpDialog').addEventListener('click',e=>{if(e.target===$('helpDialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
+$('phoneButton').onclick=()=>{keys.clear();touch.clear();phone.open();};
+for(const d of dialogs)d.addEventListener('click',e=>{if(e.target===d){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
 $('soundButton').onclick=()=>{soundOn=!soundOn;$('soundButton').textContent=soundOn?'Sound on':'Sound off';$('soundButton').setAttribute('aria-pressed',String(soundOn));if(soundOn){audio();tone(660,.15,'sine',.03);}};
 $('fullscreenButton').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else $('game').requestFullscreen?.();};
 // Read-only state is useful for accessibility and automated validation.

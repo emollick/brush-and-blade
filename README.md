@@ -11,9 +11,11 @@ An eight-character fighting game with original image-generated knights inspired 
 
 ## Play
 
-Choose your knight, choose an opponent, and enter the arena. Solo duel has an AI opponent; Gallery run takes you through the other seven knights; Local duel supports two players on one keyboard; Watch AI runs a computer-controlled match. Win two rounds to win a match. Easy, Standard, and Hard change the opponent’s defensive decisions and pace.
+Choose your knight, choose an opponent, and enter the arena. Solo duel has an AI opponent; Gallery run takes you through the other seven knights; Local duel supports two players on one keyboard, or one on the keyboard and one on a phone; Watch AI runs a computer-controlled match. Win two rounds to win a match. Easy, Standard, and Hard change the opponent’s defensive decisions and pace.
 
 Player one: A/D move, J light, K heavy, L special, S guard, Space dodge. Player two: arrows move, Down guard, 1/2/3 attacks, 0 dodge. Escape pauses. Touch controls are available on small screens. A direction plus dodge chooses the dodge direction; without a direction you dodge forward.
+
+To play from a phone, choose Local duel and press **P2 phone**. Player two scans the code and gets a controller in the phone’s browser. The D-pad moves, and Down guards; hold a down diagonal and press Dodge to leave guard in that direction. Light, Heavy, Special, and Dodge have their own keys, and START pauses. The phone also chooses player two’s knight, resumes, and asks for another duel. Player two’s keyboard keys keep working throughout.
 
 ## Combat
 
@@ -42,9 +44,13 @@ cd brush-and-blade
 npm start
 ```
 
-Open http://127.0.0.1:5198. Run `npm test` for the combat and animation tests. Run `npm run build` to collect only the public game files into `dist`. The app has no runtime library dependencies, remote font requests, accounts, or server-side game logic. On Windows PowerShell, use `npm.cmd` if execution policy blocks `npm`.
+Open http://127.0.0.1:5198. Run `npm test` for the combat, animation, and phone tests. Run `npm run build` to collect only the public game files into `dist`. The app has no runtime library dependencies, remote font requests, accounts, or server-side game logic. Only the optional phone controls use an outside service, and only after a player agrees. On Windows PowerShell, use `npm.cmd` if execution policy blocks `npm`.
 
 To deploy your own copy on Netlify, import the repository: `netlify.toml` sets the build command and `dist` publish directory. No API keys are required by the game.
+
+## Phone controls
+
+The P2 phone uses the [Controller+ SDK](https://github.com/controller-plus/sdk) and its pairing service, controller.plus. The page contacts neither until a player presses **Connect with controller.plus**. It then imports the SDK’s current hosted code, which can change without a change here. For a direct link between phone and page, the browser may also ask a STUN server that the service names. To pin the code, add a copy of the SDK’s `src` folder and license, have `build.cjs` copy them and `server.cjs` send `.mjs` files as `text/javascript`, then point `SDK_URL` in `assets/phone-player.js` at the copy and adjust the note in the phone dialog. Pairing and the phone’s own page still come from controller.plus. If you add a Content-Security-Policy, allow `https://controller.plus` for scripts, `https://controller.plus` and `wss://controller.plus` for connections, and `data:` for images.
 
 ## Assets
 
